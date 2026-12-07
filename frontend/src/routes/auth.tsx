@@ -1,0 +1,9 @@
+import {createFileRoute,Link,useNavigate} from "@tanstack/react-router";
+import {useState} from "react";import {toast} from "sonner";
+import {Button} from "@/components/ui/button";import {Input} from "@/components/ui/input";import {Label} from "@/components/ui/label";import {useSignedIn} from "@/hooks/use-session";import {api} from "@/lib/api";
+export const Route=createFileRoute("/auth")({head:()=>({meta:[{title:"Admin login — Le Amizh"},{name:"robots",content:"noindex"}]}),component:Auth});
+function Auth(){const signed=useSignedIn(),navigate=useNavigate();const[email,setEmail]=useState(""),[password,setPassword]=useState(""),[busy,setBusy]=useState(false);
+ async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);try{const r=await api<{token:string}>("/auth/login",{method:"POST",body:JSON.stringify({email,password})});localStorage.setItem("leamizh_admin_token",r.token);window.dispatchEvent(new Event("leamizh-auth"));toast.success("Login successful");void navigate({to:"/admin"});}catch(err){toast.error(err instanceof Error?err.message:"Login failed");}finally{setBusy(false)}}
+ if(signed)return <section className="mx-auto max-w-sm px-4 py-24 text-center"><h1 className="text-4xl">You're signed in</h1><Button asChild className="mt-8"><Link to="/admin">Go to dashboard</Link></Button></section>;
+ return <section className="mx-auto max-w-sm px-4 py-20"><h1 className="text-center text-4xl">Admin login</h1><form className="mt-8 space-y-4" onSubmit={submit}><div className="space-y-2"><Label htmlFor="a-email">Email</Label><Input id="a-email" type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></div><div className="space-y-2"><Label htmlFor="a-password">Password</Label><Input id="a-password" type="password" required value={password} onChange={e=>setPassword(e.target.value)}/></div><Button type="submit" disabled={busy} className="w-full">{busy?"Signing in…":"Sign in"}</Button></form></section>;
+}
